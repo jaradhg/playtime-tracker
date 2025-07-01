@@ -50,4 +50,3 @@ def reset_input():
     global codeName, value
     codeName = ""
     value = 0
-    

@@ -1,17 +1,23 @@
 import sys
 import input
+import graphic as gr
 
 def start():
     print("Starting Playtime Tracker...")
 
 
 def update():
+    # Handle input.
     input.check()
 
-    if input.key("B"):
-        #gr.draw_end()
-        print("User pressed \"B\"")
+    if input.key("MENUF"):
+        gr.draw_end()
         print("Exiting Playtime Tracker...")
         sys.exit()
 
-    # TODO Handle input.
+    # TODO Draw.
+    draw_input()
+
+def draw_input():
+    gr.draw_clear()
+    gr.draw_paint()
