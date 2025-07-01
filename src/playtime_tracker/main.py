@@ -1,10 +1,11 @@
-import sys
+import app
 
 def main():
-    print("Starting Playtime Tracker...")
-    print("Hello, Anbernic RG35xx Plus world!")
-    print("Exiting Playtime Tracker...")
-    sys.exit()
+    app.start()
+
+    while True:
+        app.update()
+
 
 if __name__ == "__main__":
     main()
