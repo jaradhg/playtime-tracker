@@ -19,8 +19,8 @@ mapping: dict[int, str] = {
 	310: "SELECT",
 	311: "START",
 	312: "MENUF",
-	114: "V+",
-	115: "V-",
+	115: "V+",
+	114: "V-",
 }
 
 def check():
@@ -50,4 +50,3 @@ def reset_input():
     global codeName, value
     codeName = ""
     value = 0
-    
