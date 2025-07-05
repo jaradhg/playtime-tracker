@@ -31,10 +31,16 @@ def get_seconds(time: str):
     return h * 3600 + m * 60 + s
 
 def get_total_seconds():
-    pass
+    result = 0
+    for log in data:
+        result += log["runtime_seconds"]
+    return result
 
-def get_formatted_string(seconds: int):
-    pass
+def get_time_string(seconds: int):
+    h = seconds // 3600
+    m = (seconds - h * 3600) // 60
+    s = seconds - h * 3600 - m * 60
+    return f"{h}:{m}:{s}"
 
 
 
