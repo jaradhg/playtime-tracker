@@ -104,15 +104,18 @@ def render():
         row = i % ITEMS_PER_PAGE
         # Draw data.
         # number
-        gr.draw_text((num_width, 120 + 90 * row), str(i + 1), 24, gr.colorGrayD1, anchor="rs")
+        #gr.draw_text((num_width, 120 + 90 * row), str(i + 1), 24, gr.colorGrayD1, anchor="rs")
+        gr.draw_text((num_width, 100 + 90 * row), str(i + 1), 17, gr.colorGrayD1, anchor="rs")
         # ROM image
         rom_image_x = num_width + 10
         rom_image_y = 60 + 10 + 90 * row
-        gr.draw_rectangle([rom_image_x, rom_image_y, rom_image_x + 80, rom_image_y + 80], gr.colorGrayD1)
+        #gr.draw_rectangle([rom_image_x, rom_image_y, rom_image_x + 80, rom_image_y + 80], gr.colorGrayD1)
         # ROM name
-        gr.draw_text((rom_image_x + 90, rom_image_y + 30), data["pretty_file_name"], 17, gr.colorGray, anchor="ls")
+        #gr.draw_text((rom_image_x + 90, rom_image_y + 30), data["pretty_file_name"], 17, gr.colorGray, anchor="ls")
+        gr.draw_text((rom_image_x + 0, rom_image_y + 30), data["pretty_file_name"], 17, gr.colorGray, anchor="ls")
         # playtime
-        gr.draw_text((rom_image_x + 90, rom_image_y + 70), data["runtime"], 17, gr.colorBlue, anchor="ls")
+        #gr.draw_text((rom_image_x + 90, rom_image_y + 70), data["runtime"], 17, gr.colorBlue, anchor="ls")
+        gr.draw_text((rom_image_x + 0, rom_image_y + 70), data["runtime"], 17, gr.colorBlue, anchor="ls")
 
     # Footer.
     gr.draw_rectangle([0, gr.screen_height - 60, gr.screen_width, gr.screen_height], gr.colorBgL1)
