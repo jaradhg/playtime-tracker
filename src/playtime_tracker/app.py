@@ -1,9 +1,35 @@
 import sys
+import math
 import input
 import graphic as gr
+import log
+
+ITEMS_PER_PAGE = 4
+
+current_page = 0
+num_pages = 0
+total_playtime = ""
+logs = []
 
 def start():
+    global logs, num_pages, total_playtime
+
     print("Starting Playtime Tracker...")
+
+    # Load playtime data.
+    # TODO we're gonna have to map all core names to content directory names to get images and console names.
+    logs = log.data
+    if False:
+        for l in logs:
+            for k, v in l.items():
+                print(f"{k}: {v}")
+            print("")
+    num_pages = math.ceil(len(logs) / ITEMS_PER_PAGE)
+
+    total_playtime = log.get_time_string(log.get_total_seconds())
+
+    # Render main page.
+    render()
 
 
 def update():
@@ -16,9 +42,10 @@ def update():
         sys.exit()
 
     # Draw.
-    draw_input()
+    # render_input()
+    render()
 
-def draw_input():
+def render_input():
     keyName: str = (
         "A" if input.key("A")
         else "B" if input.key("B")
@@ -38,5 +65,61 @@ def draw_input():
         else "NO_INPUT"
     )
     
-    gr.draw_log(f"{keyName} pressed", fill=gr.colorBlue, outline=gr.colorBlueD1)
+    gr.draw_log(f"{keyName} pressed", fill=gr.colorBlue, outline=gr.colorBlue)
+    gr.draw_paint()
+
+def render():
+    """Renders the main app page.
+    """
+    global current_page, num_pages, logs, total_playtime
+
+    if input.key("DX"):
+        current_page += input.value
+        if current_page < 0:
+            current_page = num_pages - 1
+        elif current_page >= num_pages:
+            current_page = 0
+
+    # Draw.
+    gr.draw_clear()
+
+    # Bg.
+    gr.draw_rectangle([0, 0, gr.screen_width, gr.screen_height], gr.colorBg)
+    # Header.
+    gr.draw_rectangle([0, 0, gr.screen_width, 60], gr.colorBgL1)
+    gr.draw_text((20, 50), "playtime tracker", 24, gr.colorGray, anchor="ls")
+    gr.draw_text((gr.screen_width - 20, 50), total_playtime, 24, gr.colorRed, anchor="rs")
+
+    # Main content.
+    start_index = current_page * ITEMS_PER_PAGE
+    num_width = 50
+    if start_index + ITEMS_PER_PAGE >= 10:
+        num_width += 20
+    if start_index + ITEMS_PER_PAGE >= 100:
+        num_width += 20
+    for i in range(start_index, start_index + ITEMS_PER_PAGE):
+        if i >= len(logs):
+            continue
+        data = logs[i]
+        row = i % ITEMS_PER_PAGE
+        # Draw data.
+        # number
+        #gr.draw_text((num_width, 120 + 90 * row), str(i + 1), 24, gr.colorGrayD1, anchor="rs")
+        gr.draw_text((num_width, 100 + 90 * row), str(i + 1), 17, gr.colorGrayD1, anchor="rs")
+        # ROM image
+        rom_image_x = num_width + 10
+        rom_image_y = 60 + 10 + 90 * row
+        #gr.draw_rectangle([rom_image_x, rom_image_y, rom_image_x + 80, rom_image_y + 80], gr.colorGrayD1)
+        # ROM name
+        #gr.draw_text((rom_image_x + 90, rom_image_y + 30), data["pretty_file_name"], 17, gr.colorGray, anchor="ls")
+        gr.draw_text((rom_image_x + 0, rom_image_y + 30), data["pretty_file_name"], 17, gr.colorGray, anchor="ls")
+        # playtime
+        #gr.draw_text((rom_image_x + 90, rom_image_y + 70), data["runtime"], 17, gr.colorBlue, anchor="ls")
+        gr.draw_text((rom_image_x + 0, rom_image_y + 70), data["runtime"], 17, gr.colorBlue, anchor="ls")
+
+    # Footer.
+    gr.draw_rectangle([0, gr.screen_height - 60, gr.screen_width, gr.screen_height], gr.colorBgL1)
+    gr.draw_button_circle((20, gr.screen_height - 60 + 15), "M", "Exit")
+    gr.draw_text((gr.screen_width - 20, gr.screen_height - 17), f"{current_page + 1}/{num_pages}", 24, gr.colorGray, anchor="rs")
+
     gr.draw_paint()

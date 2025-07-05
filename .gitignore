@@ -1,2 +1,7 @@
 README.txt
 *.ai
+*.psd
+*.pur
+
+# ignore JPGs in root directory only
+/*.jpg
