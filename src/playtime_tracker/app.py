@@ -1,9 +1,41 @@
 import sys
 import input
 import graphic as gr
+import log
+
+cur_page = 0
+num_pages = 0
+logs = []
 
 def start():
+    global logs
+
     print("Starting Playtime Tracker...")
+
+    # Load playtime data.
+    # TODO we're gonna have to map all core names to content directory names to get images and console names.
+    logs = log.data
+    if False:
+        for l in logs:
+            for k, v in l.items():
+                print(f"{k}: {v}")
+            print("")
+
+    # Draw stuff that doesn't update.
+    gr.draw_clear()
+
+    # bg
+    gr.draw_rectangle([0, 0, gr.screen_width, gr.screen_height], gr.colorBg)
+    # top bar
+    gr.draw_rectangle([0, 0, gr.screen_width, 60], gr.colorBgL1)
+    gr.draw_text((20, 50), "playtime tracker", 24, gr.colorGray, anchor="ls")
+    # bottom bar
+    gr.draw_rectangle([0, gr.screen_height - 60, gr.screen_width, gr.screen_height], gr.colorBgL1)
+    gr.draw_button_circle((20, gr.screen_height - 60 + 15), "M", "Exit")
+
+    gr.draw_paint()
+
+    # TODO render page.
 
 
 def update():
@@ -16,9 +48,9 @@ def update():
         sys.exit()
 
     # Draw.
-    draw_input()
+    render_input()
 
-def draw_input():
+def render_input():
     keyName: str = (
         "A" if input.key("A")
         else "B" if input.key("B")
@@ -38,5 +70,8 @@ def draw_input():
         else "NO_INPUT"
     )
     
-    gr.draw_log(f"{keyName} pressed", fill=gr.colorBlue, outline=gr.colorBlueD1)
+    gr.draw_log(f"{keyName} pressed", fill=gr.colorBlue, outline=gr.colorBlue)
     gr.draw_paint()
+
+def render_page(page: int):
+    pass

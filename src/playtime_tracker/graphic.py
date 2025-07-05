@@ -12,15 +12,37 @@ bytes_per_pixel = 4
 screen_size = screen_width * screen_height * bytes_per_pixel
 
 fontFile = {}
+# bold is at "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
+fontFile[30] = ImageFont.truetype("/usr/share/fonts/TTF/DejaVuSansMono.ttf", 30)
+fontFile[24] = ImageFont.truetype("/usr/share/fonts/TTF/DejaVuSansMono.ttf", 24)
 fontFile[17] = ImageFont.truetype("/usr/share/fonts/TTF/DejaVuSansMono.ttf", 17)
 fontFile[15] = ImageFont.truetype("/usr/share/fonts/TTF/DejaVuSansMono.ttf", 15)
 fontFile[13] = ImageFont.truetype("/usr/share/fonts/TTF/DejaVuSansMono.ttf", 13)
 fontFile[11] = ImageFont.truetype("/usr/share/fonts/TTF/DejaVuSansMono.ttf", 11)
-colorBlue = "#bb7200"
-colorBlueD1 = "#7f4f00"
-colorGray = "#292929"
-colorGrayL1 = "#383838"
-colorGrayD2 = "#141414"
+# colorBlue = "#bb7200"
+# colorBlueD1 = "#7f4f00"
+# colorGray = "#292929"
+# colorGrayL1 = "#383838"
+# colorGrayD2 = "#141414"
+
+# PIL expects BGR colors?
+# Expected format: '#RRGGBB' or '#RRGGBBAA'.
+def RGB_2_BGR(rgb: str):
+    if len(rgb) != 7 and len(rgb) != 9:
+        return "#00ff00"
+    bgr = "#" + rgb[5] + rgb[6] + rgb[3] + rgb[4] + rgb[1] + rgb[2]
+    if len(rgb) == 9:
+        bgr += rgb[7] + rgb[8]
+    return bgr
+
+colorBg = RGB_2_BGR("#0d1117")
+colorBgL1 = RGB_2_BGR("#151b23")
+colorGray = RGB_2_BGR("#cae1f4")
+colorGrayD1 = RGB_2_BGR("#a8a095")
+colorBlue = RGB_2_BGR("#6ec0ff")
+colorPurple = RGB_2_BGR("#c58fff")
+colorRed = RGB_2_BGR("#ff7369")
+colorGreen = RGB_2_BGR("#60ac39")
 
 activeImage: Image.Image # The Image object we manipulate and display.
 activeDraw: ImageDraw.ImageDraw # The object we use to manipulate activeImage.
@@ -61,9 +83,33 @@ def draw_text(position, text, font=15, color="white", **kwargs):
     global activeDraw
     activeDraw.text(position, text, font=fontFile[font], fill=color, **kwargs)
 
+def draw_rectangle(position, fill=None, outline=None, width=1):
+    global activeDraw
+    activeDraw.rectangle(position, fill=fill, outline=outline, width=width)
+
 def draw_rectangle_r(position, radius, fill=None, outline=None):
     global activeDraw
     activeDraw.rounded_rectangle(position, radius, fill=fill, outline=outline)
+
+def draw_circle(position, radius, fill=None, outline="white"):
+    global activeDraw
+    activeDraw.ellipse(
+        [position[0], position[1], position[0] + radius, position[1] + radius],
+        fill=fill,
+        outline=outline,
+    )
+
+def draw_button_circle(pos: tuple[int, int], button: str, text: str) -> None:
+    draw_circle(pos, 25, fill=colorPurple)
+    draw_text((pos[0] + 12, pos[1] + 12), button, color=colorBg, anchor="mm")
+    draw_text((pos[0] + 30, pos[1] + 12), text, font=13, color=colorGray, anchor="lm")
+
+def draw_button_rectangle(pos: tuple[int, int], button: str, text: str) -> None:
+    draw_rectangle_r(
+        (pos[0], pos[1], pos[0] + 60, pos[1] + 25), 5, fill=colorPurple
+    )
+    draw_text((pos[0] + 30, pos[1] + 12), button, color=colorBg, anchor="mm")
+    draw_text((pos[0] + 65, pos[1] + 12), text, font=13, color=colorGray, anchor="lm")
 
 def draw_log(text, fill="Black", outline="black", width=500):
     height = 80
