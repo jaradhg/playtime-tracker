@@ -42,6 +42,29 @@ def get_time_string(seconds: int):
     s = seconds - h * 3600 - m * 60
     return f"{h}:{m}:{s}"
 
+def get_pretty_file_name(file_name: str):
+    """Returns only the title from the given file name.
+        
+        We assume the file name is formatted with the title at the beginning,
+        followed by region codes and other flags.
+    """
+    delimiters = ['(', '[', '#']
+
+    # Find lowest index in file_name of any character in delimiters.
+    min_index = -1
+    for char in delimiters:
+        index = file_name.find(char)
+        if index != -1:
+            if min_index == -1 or index < min_index:
+                min_index = index
+    
+    # Return substring of file_name up to first occurrence of any delimiter.
+    result = file_name
+    if min_index != -1:
+        result = result[:min_index]
+        
+    return result.strip()
+
 
 
 # Read data from log files, put it in the data array.
@@ -53,6 +76,7 @@ for path in log_file_paths:
 
         # Parse file data.
         file_name, ext = os.path.splitext(os.path.basename(path))
+        pretty_file_name = get_pretty_file_name(file_name)
         runtime = file_data_dict["runtime"]
         runtime_seconds = get_seconds(runtime)
         last_played = file_data_dict["last_played"]
@@ -60,7 +84,7 @@ for path in log_file_paths:
         dict_to_add = {
             "path": path,
             "file_name": file_name + ext,
-            "pretty_file_name": file_name,
+            "pretty_file_name": pretty_file_name,
             "runtime": runtime,
             "runtime_seconds": runtime_seconds,
             "last_played": last_played
