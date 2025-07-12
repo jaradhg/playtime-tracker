@@ -111,6 +111,21 @@ def draw_button_rectangle(pos: tuple[int, int], button: str, text: str) -> None:
     draw_text((pos[0] + 30, pos[1] + 12), button, color=colorBg, anchor="mm")
     draw_text((pos[0] + 65, pos[1] + 12), text, font=13, color=colorGray, anchor="lm")
 
+def draw_thumbnail(pos: tuple[int, int], max_size: tuple[float, float], image_path):
+    global activeImage
+
+    with Image.open(image_path) as img:
+        img.thumbnail(max_size, Image.LANCZOS)
+        # Center thumbnail.
+        if img.size[0] < max_size[0]:
+            pos[0] += (max_size[0] - img.size[0]) // 2
+        if img.size[1] < max_size[1]:
+            pos[1] += (max_size[1] - img.size[1]) // 2
+        if img.mode != "RBGA":
+            img = img.convert("RGBA")
+        r,g,b,a = img.split()
+        activeImage.paste(img, pos, a)
+
 def draw_log(text, fill="Black", outline="black", width=500):
     height = 80
     # Center the rectangle horizontally.
