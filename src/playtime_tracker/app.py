@@ -118,6 +118,18 @@ def render():
         # playtime
         gr.draw_text((rom_image_x + 90, rom_image_y + 70), data["runtime"], 17, gr.colorBlue, anchor="ls")
         #gr.draw_text((rom_image_x + 0, rom_image_y + 70), data["runtime"], 17, gr.colorBlue, anchor="ls")
+        # Console name
+        console_name = data["console_name"]
+        console_name_font = 218
+        runtime_width = gr.textsize(data["runtime"], 17)[0]
+        console_name_width, console_name_height = gr.textsize(console_name, console_name_font)
+        console_rect_margin = 4
+        console_x0 = rom_image_x + 90 + runtime_width + 10
+        console_x1 = console_x0 + console_name_width + console_rect_margin * 2
+        console_y0 = rom_image_y + 70 - console_name_height - console_rect_margin * 2
+        console_y1 = rom_image_y + 70
+        gr.draw_rectangle_r([console_x0, console_y0, console_x1, console_y1], 4, gr.colorPurple)
+        gr.draw_text((console_x0 + console_rect_margin, console_y1 - console_rect_margin), console_name, console_name_font, gr.colorBg, anchor="ls")
 
     # Footer.
     gr.draw_rectangle([0, gr.screen_height - 60, gr.screen_width, gr.screen_height], gr.colorBgL1)
