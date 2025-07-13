@@ -1,4 +1,6 @@
-README.txt
+# ignore .txt files in root directory
+/*.txt
+
 *.ai
 *.psd
 *.pur

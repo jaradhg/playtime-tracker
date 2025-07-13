@@ -12,13 +12,16 @@ bytes_per_pixel = 4
 screen_size = screen_width * screen_height * bytes_per_pixel
 
 fontFile = {}
-# bold is at "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
+# TODO normal font isn't mono, and the sizes don't match the fonts in the
+# truetype/dejavu folder. Might want to switch to fonts in truetype/dejavu
+# folder eventually.
 fontFile[30] = ImageFont.truetype("/usr/share/fonts/TTF/DejaVuSansMono.ttf", 30)
 fontFile[24] = ImageFont.truetype("/usr/share/fonts/TTF/DejaVuSansMono.ttf", 24)
 fontFile[17] = ImageFont.truetype("/usr/share/fonts/TTF/DejaVuSansMono.ttf", 17)
 fontFile[15] = ImageFont.truetype("/usr/share/fonts/TTF/DejaVuSansMono.ttf", 15)
 fontFile[13] = ImageFont.truetype("/usr/share/fonts/TTF/DejaVuSansMono.ttf", 13)
 fontFile[11] = ImageFont.truetype("/usr/share/fonts/TTF/DejaVuSansMono.ttf", 11)
+fontFile[218] = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 18)
 # colorBlue = "#bb7200"
 # colorBlueD1 = "#7f4f00"
 # colorGray = "#292929"
@@ -83,6 +86,12 @@ def draw_text(position, text, font=15, color="white", **kwargs):
     global activeDraw
     activeDraw.text(position, text, font=fontFile[font], fill=color, **kwargs)
 
+def textsize(text: str, font: int):
+    """Returns (width, height) of bounding box of given text rendered with given font.
+    """
+    left, top, right, bottom = activeDraw.textbbox((0, 0), text, font=fontFile[font])
+    return (right - left, bottom - top)
+
 def draw_rectangle(position, fill=None, outline=None, width=1):
     global activeDraw
     activeDraw.rectangle(position, fill=fill, outline=outline, width=width)
@@ -110,6 +119,31 @@ def draw_button_rectangle(pos: tuple[int, int], button: str, text: str) -> None:
     )
     draw_text((pos[0] + 30, pos[1] + 12), button, color=colorBg, anchor="mm")
     draw_text((pos[0] + 65, pos[1] + 12), text, font=13, color=colorGray, anchor="lm")
+
+def draw_thumbnail(pos: tuple[int, int], max_size: tuple[float, float], image_path):
+    global activeImage
+
+    with Image.open(image_path) as img:
+        # TODO this causes UI to hang a bit.
+        
+        img.thumbnail(max_size, Image.LANCZOS)
+        # Center thumbnail.
+        if img.size[0] < max_size[0]:
+            pos[0] += (max_size[0] - img.size[0]) // 2
+        if img.size[1] < max_size[1]:
+            pos[1] += (max_size[1] - img.size[1]) // 2
+
+        # Convert image to BGRA.
+        if img.mode != "RBGA":
+            img = img.convert("RGBA")
+        bgra_pixels = []
+        for r,g,b,a in list(img.getdata()):
+            bgra_pixels.append((b,g,r,a)) # Swap R and B channels.
+        bgra_img = Image.new("RGBA", img.size)
+        bgra_img.putdata(bgra_pixels)
+
+        alpha = bgra_img.getchannel("A")
+        activeImage.paste(bgra_img, pos, alpha)
 
 def draw_log(text, fill="Black", outline="black", width=500):
     height = 80
