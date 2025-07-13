@@ -17,7 +17,6 @@ def start():
     print("Starting Playtime Tracker...")
 
     # Load playtime data.
-    # TODO we're gonna have to map all core names to content directory names to get images and console names.
     logs = log.data
     if False:
         for l in logs:
@@ -104,18 +103,33 @@ def render():
         row = i % ITEMS_PER_PAGE
         # Draw data.
         # number
-        #gr.draw_text((num_width, 120 + 90 * row), str(i + 1), 24, gr.colorGrayD1, anchor="rs")
-        gr.draw_text((num_width, 100 + 90 * row), str(i + 1), 17, gr.colorGrayD1, anchor="rs")
+        gr.draw_text((num_width, 120 + 90 * row), str(i + 1), 24, gr.colorGrayD1, anchor="rs")
+        #gr.draw_text((num_width, 100 + 90 * row), str(i + 1), 17, gr.colorGrayD1, anchor="rs")
         # ROM image
         rom_image_x = num_width + 10
         rom_image_y = 60 + 10 + 90 * row
         #gr.draw_rectangle([rom_image_x, rom_image_y, rom_image_x + 80, rom_image_y + 80], gr.colorGrayD1)
+        image_path = data.get("image_path")
+        if image_path:
+            gr.draw_thumbnail([rom_image_x, rom_image_y], [80, 80], image_path)
         # ROM name
-        #gr.draw_text((rom_image_x + 90, rom_image_y + 30), data["pretty_file_name"], 17, gr.colorGray, anchor="ls")
-        gr.draw_text((rom_image_x + 0, rom_image_y + 30), data["pretty_file_name"], 17, gr.colorGray, anchor="ls")
+        gr.draw_text((rom_image_x + 90, rom_image_y + 30), data["pretty_file_name"], 17, gr.colorGray, anchor="ls")
+        #gr.draw_text((rom_image_x + 0, rom_image_y + 30), data["pretty_file_name"], 17, gr.colorGray, anchor="ls")
         # playtime
-        #gr.draw_text((rom_image_x + 90, rom_image_y + 70), data["runtime"], 17, gr.colorBlue, anchor="ls")
-        gr.draw_text((rom_image_x + 0, rom_image_y + 70), data["runtime"], 17, gr.colorBlue, anchor="ls")
+        gr.draw_text((rom_image_x + 90, rom_image_y + 70), data["runtime"], 17, gr.colorBlue, anchor="ls")
+        #gr.draw_text((rom_image_x + 0, rom_image_y + 70), data["runtime"], 17, gr.colorBlue, anchor="ls")
+        # Console name
+        console_name = data["console_name"]
+        console_name_font = 218
+        runtime_width = gr.textsize(data["runtime"], 17)[0]
+        console_name_width, console_name_height = gr.textsize(console_name, console_name_font)
+        console_rect_margin = 4
+        console_x0 = rom_image_x + 90 + runtime_width + 10
+        console_x1 = console_x0 + console_name_width + console_rect_margin * 2
+        console_y0 = rom_image_y + 70 - console_name_height - console_rect_margin * 2
+        console_y1 = rom_image_y + 70
+        gr.draw_rectangle_r([console_x0, console_y0, console_x1, console_y1], 4, gr.colorPurple)
+        gr.draw_text((console_x0 + console_rect_margin, console_y1 - console_rect_margin), console_name, console_name_font, gr.colorBg, anchor="ls")
 
     # Footer.
     gr.draw_rectangle([0, gr.screen_height - 60, gr.screen_width, gr.screen_height], gr.colorBgL1)
