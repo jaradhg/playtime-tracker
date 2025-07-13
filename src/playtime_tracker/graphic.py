@@ -2,6 +2,7 @@ from fcntl import ioctl
 from PIL import Image, ImageDraw, ImageFont
 import mmap
 import os
+from pathlib import Path
 
 fb: int
 mm: mmap.mmap
@@ -109,7 +110,7 @@ def draw_circle(position, radius, fill=None, outline="white"):
     )
 
 def draw_button_circle(pos: tuple[int, int], button: str, text: str) -> None:
-    draw_circle(pos, 25, fill=colorPurple)
+    draw_circle(pos, 25, fill=colorPurple, outline=colorPurple)
     draw_text((pos[0] + 12, pos[1] + 12), button, color=colorBg, anchor="mm")
     draw_text((pos[0] + 30, pos[1] + 12), text, font=13, color=colorGray, anchor="lm")
 
@@ -156,7 +157,21 @@ def draw_log(text, fill="Black", outline="black", width=500):
     # Center the text within the rectangle
     text_x = x + width / 2
     text_y = y + height / 2
-    draw_text((text_x, text_y), text, anchor="mm") # Use middle-middle anchor.
+    draw_text((text_x, text_y), text, color=colorBg, anchor="mm") # Use middle-middle anchor.
+
+def save_screenshot(path_str: str):
+    global activeImage
+    try:
+        path = Path(path_str)
+        path.parent.mkdir(parents=True, exist_ok=True) # Create parent directories if they don't exist.
+
+        # We have to swap R and B channels for some reason.
+        r,g,b,a = activeImage.split()
+        output = Image.merge("RGBA", (b, g, r, a))
+
+        output.save(path)
+    except Exception as e:
+        print(f"Error saving screenshot to file: \"{path}\"\n{e}")
 
 
 # Initialize
