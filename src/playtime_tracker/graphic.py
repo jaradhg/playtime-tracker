@@ -110,13 +110,13 @@ def draw_circle(position, radius, fill=None, outline="white"):
     )
 
 def draw_button_circle(pos: tuple[int, int], button: str, text: str) -> None:
-    draw_circle(pos, 25, fill=colorPurple, outline=colorPurple)
+    draw_circle(pos, 25, fill=colorGray, outline=colorGray)
     draw_text((pos[0] + 12, pos[1] + 12), button, color=colorBg, anchor="mm")
     draw_text((pos[0] + 30, pos[1] + 12), text, font=13, color=colorGray, anchor="lm")
 
 def draw_button_rectangle(pos: tuple[int, int], button: str, text: str) -> None:
     draw_rectangle_r(
-        (pos[0], pos[1], pos[0] + 60, pos[1] + 25), 5, fill=colorPurple
+        (pos[0], pos[1], pos[0] + 60, pos[1] + 25), 5, fill=colorGray
     )
     draw_text((pos[0] + 30, pos[1] + 12), button, color=colorBg, anchor="mm")
     draw_text((pos[0] + 65, pos[1] + 12), text, font=13, color=colorGray, anchor="lm")
