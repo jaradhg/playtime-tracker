@@ -1,8 +1,9 @@
 import os
 import ast
+from pathlib import Path
 
 log_path = "/mnt/vendor/deep/retro/playlists/logs"
-config_file_path = "/mnt/mmc/Roms/APPS/playtime_tracker/config.json"
+config_file_path = Path(__file__).parent.resolve() / "config.json"
 
 data = []
 
