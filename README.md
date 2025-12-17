@@ -32,7 +32,7 @@ And I've only tested it with the **stock operating system** that ships from Anbe
 
 ## Notes
 
-- All my personal testing has been done with a new (Feb 2025) RG35XX Plus device with **no changes at all** except for adding/deleting ROMs and images.
+- All my personal testing has been done with a new (as of Feb 2025) RG35XX Plus device with **no changes at all** except for adding/deleting ROMs and images.
 
 - Playtime Tracker doesn't "track" your playtime itself -- it just puts a pretty UI over the log data that RetroArch automatically generates when you play ROMs. So it can't calculate fancy stuff like your average session time or a session history or whatnot.
 
@@ -43,6 +43,8 @@ And I've only tested it with the **stock operating system** that ships from Anbe
 - As mentioned before, I've only tested with the RG35XX Plus. Results with other devices are *undefined*.
 
 - Currently, the app lists the same ROM played on different emulators as different entries in the list. We should be able to fix that in an update soon.
+
+- Sometimes after opening the app, it doesn't work! Not sure what's going on, but exiting and re-launching seems to eventually work.
 
 ## Credits
 
