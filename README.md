@@ -14,13 +14,13 @@ Reads auto-generated RetrArch logs to display playtimes. ROM names (for box art)
 
 ## Installation
 
-1. Download the files in this repository
-    - Click the green "Code" button at top of page, then "Download ZIP"
+1. Download the latest release
+    - Navigate to the [Releases](https://github.com/jaradhg/playtime-tracker/releases) page and download the latest version of `playtime_tracker.zip`
+2. Modify `playtime_tracker/config.json`
     - Extract the ZIP somewhere on your computer
-2. Modify `config.json`
-    - Open the `config.json` file inside the `playtime-tracker` folder with a text editor and make sure the value for `"roms_folder_path"` is the path to your `Roms` folder on your device (it should be `"/mnt/mmc/Roms"` for the SD1 card, and `"/mnt/sdcard/Roms"` for the SD2 card)
+    - Open the `playtime_tracker/config.json` file with a text editor and make sure the value for `"roms_folder_path"` is the path to your `Roms` folder on your device (it should be `"/mnt/mmc/Roms"` for the SD1 card, and `"/mnt/sdcard/Roms"` for the SD2 card)
 3. Move files to your device
-    - Copy the contents of the `src` folder to your device's `APPS` folder (should be `/mnt/mmc/Roms/APPS` for SD1 card, and `/mnt/sdcard/Roms/APPS` for SD2)
+    - Copy all extracted files to your device's `APPS` folder (should be `/mnt/mmc/Roms/APPS` for SD1 card, and `/mnt/sdcard/Roms/APPS` for SD2)
 4. Launch Playtime Tracker
     - Boot up your device and find the Playtime Tracker app inside the App Center
 
