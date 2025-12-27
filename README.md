@@ -4,6 +4,8 @@ Shows how much time you've ~~wasted~~ *invested* playing retro games!
 
 ![Screenshot](Screenshot.png)
 
+Reads auto-generated RetrArch logs to display playtimes. ROM names (for box art) and core names are read from the logs, too. Playtime Tracker is basically a GUI wrapper displaying your RetroArch logs.
+
 ## Features
 
 - Lists playtime for every ROM found in your device's RetroArch logs
@@ -33,17 +35,14 @@ And I've only tested it with the **stock operating system** that ships from Anbe
 ## Notes
 
 - All my personal testing has been done with a Feb 2025 RG35XX Plus device with **no changes at all** except for adding/deleting ROMs and images.
-
 - Playtime Tracker doesn't "track" your playtime itself -- it just puts a pretty UI over the log data that RetroArch automatically generates when you play ROMs. So it can't calculate fancy stuff like your average session time or a session history or whatnot.
-
 - Screenshots are saved in the "Screenshots" folder within the "playtime-tracker" folder on your device.
+- Errors/Logs should be logged in `playtime_tracker/log.txt` on your device.
 
 ## Known Issues
 
 - As mentioned before, I've only tested with the RG35XX Plus. Results with other devices are *undefined*.
-
 - Currently, the app lists the same ROM played on different emulators as different entries in the list. We should be able to fix that in an update soon.
-
 - Sometimes the app just shows a black screen. Probably there's an unhandled error with a ROM's file name, but I'm not sure yet. Working on fixing it. You can just exit by pressing [Menu].
 
 ## Credits
