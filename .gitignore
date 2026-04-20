@@ -1,9 +1,13 @@
-# ignore .txt files in root directory
-/*.txt
+.assets/
 
-*.ai
-*.psd
-*.pur
+# VSCode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/*.code-snippets
+!*.code-workspace
 
-# ignore JPGs in root directory only
-/*.jpg
+# Built Visual Studio Code Extensions
+*.vsix
