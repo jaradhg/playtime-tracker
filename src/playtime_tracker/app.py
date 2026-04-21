@@ -3,16 +3,23 @@ import math
 import input
 from datetime import datetime
 from pathlib import Path
+from enum import Enum
 import time
 import graphic as gr
 import log
 
 ITEMS_PER_PAGE = 4
 
+class Screen(Enum):
+    MAIN = 0
+    DETAILS = 1
+
 current_page = 0
 num_pages = 0
 total_playtime = ""
 logs = []
+selection_offset = 0
+current_screen = Screen.MAIN
 
 def start():
     global logs, num_pages, total_playtime
@@ -35,6 +42,8 @@ def start():
 
 
 def update():
+    global current_page, num_pages, selection_offset
+
     # Handle input.
     input.check()
 
@@ -51,6 +60,22 @@ def update():
         gr.draw_log("Screenshot saved", gr.colorBlue, gr.colorBlue)
         gr.draw_paint()
         time.sleep(1)
+    elif input.key("A") and current_screen is Screen.MAIN:
+        # TODO render details page for selected ROM
+        gr.draw_log("TODO render details", fill=gr.colorBlue, outline=gr.colorBlue)
+        gr.draw_paint()
+        pass
+
+    if input.key("DX"):
+        current_page += input.value
+        if current_page < 0:
+            current_page = num_pages - 1
+        elif current_page >= num_pages:
+            current_page = 0
+
+    if input.key("DY"):
+        selection_offset += input.value
+        selection_offset %= 4
 
     # Draw.
     # render_input()
@@ -80,16 +105,15 @@ def render_input():
     gr.draw_paint()
 
 def render():
+    if current_screen is Screen.MAIN:
+        render_main()
+    elif current_screen is Screen.DETAILS:
+        render_details()
+
+def render_main():
     """Renders the main app page.
     """
-    global current_page, num_pages, logs, total_playtime
-
-    if input.key("DX"):
-        current_page += input.value
-        if current_page < 0:
-            current_page = num_pages - 1
-        elif current_page >= num_pages:
-            current_page = 0
+    global current_page, num_pages, logs, total_playtime, selection_offset
 
     # Draw.
     gr.draw_clear()
@@ -142,6 +166,14 @@ def render():
         console_y1 = rom_image_y + 70
         gr.draw_rectangle_r([console_x0, console_y0, console_x1, console_y1], 4, gr.colorPurple)
         gr.draw_text((console_x0 + console_rect_margin, console_y1 - console_rect_margin), console_name, console_name_font, gr.colorBg, anchor="ls")
+        # TODO beatit badge
+        
+    # Selected ROM indicator
+    x0 = 0
+    x1 = 5
+    y0 = 60 + 90*selection_offset
+    y1 = y0 + 90
+    gr.draw_rectangle([x0, y0, x1, y1], gr.colorBlue)
 
     # Footer.
     gr.draw_rectangle([0, gr.screen_height - 60, gr.screen_width, gr.screen_height], gr.colorBgL1)
@@ -150,3 +182,7 @@ def render():
     gr.draw_text((gr.screen_width - 20, gr.screen_height - 17), f"{current_page + 1}/{num_pages}", 24, gr.colorGray, anchor="rs")
 
     gr.draw_paint()
+
+def render_details():
+    # TODO render details for selected ROM
+    pass
