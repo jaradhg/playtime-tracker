@@ -64,7 +64,7 @@ def update():
         # TODO render details page for selected ROM
         gr.draw_log("TODO render details", fill=gr.colorBlue, outline=gr.colorBlue)
         gr.draw_paint()
-        pass
+        time.sleep(1)
 
     if input.key("DX"):
         current_page += input.value
