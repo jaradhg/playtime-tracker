@@ -171,21 +171,26 @@ def get_folders_in_directory(directory_path: str):
 
 
 
-# Read data from log files, put it in the data array.
-log_file_paths = get_all_log_file_paths(log_path)
-for path in log_file_paths:
-    with open(path, "r", encoding="utf-8") as file:
-        file_data = file.read()
-        file_data_dict = ast.literal_eval(file_data)
+def load():
+    """Reads RetroArch log data from the filesystem and stores it in `data` list.
+    """
+    global data
+    data = []
+    # Read data from log files, put it in the data array.
+    log_file_paths = get_all_log_file_paths(log_path)
+    for path in log_file_paths:
+        with open(path, "r", encoding="utf-8") as file:
+            file_data = file.read()
+            file_data_dict = ast.literal_eval(file_data)
 
-        console_and_image = get_console_and_image_path_for_log(path)
-        file_data_dict["console_name"] = console_and_image.get("console_name", "") if console_and_image != None else ""
-        file_data_dict["image_path"] = console_and_image.get("image_path", "") if console_and_image != None else ""
+            console_and_image = get_console_and_image_path_for_log(path)
+            file_data_dict["console_name"] = console_and_image.get("console_name", "") if console_and_image != None else ""
+            file_data_dict["image_path"] = console_and_image.get("image_path", "") if console_and_image != None else ""
 
-        to_add = Log(path, file_data_dict)
-        data.append(to_add)
+            to_add = Log(path, file_data_dict)
+            data.append(to_add)
 
-# Sort data by descending runtime.
-data.sort(key=lambda log: log.runtime_seconds, reverse=True)
+    # Sort data by descending runtime.
+    data.sort(key=lambda log: log.runtime_seconds, reverse=True)
 
-# data now contains sorted log data.
+    # data now contains sorted log data.

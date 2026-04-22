@@ -27,6 +27,7 @@ def start():
     print("Starting Playtime Tracker...")
 
     # Load playtime data.
+    log.load()
     logs = log.data
     if False:
         for l in logs:
