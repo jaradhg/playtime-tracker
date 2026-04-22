@@ -1,11 +1,68 @@
 import os
 import ast
 from pathlib import Path
+from typing import List
 
 log_path = "/mnt/vendor/deep/retro/playlists/logs"
 config_file_path = Path(__file__).parent.resolve() / "config.json"
 
-data = []
+class Log():
+    """Data model representing a RetroArch log entry.
+    """
+    def __init__(self, path: str, data: dict):
+        """Initializes attributes from given path and data.
+
+        Args:
+            path (str): The file path of a log file.
+            data (dict): Dictionary containing the file's data.
+        """
+        self.path = path
+
+        file_name, ext = os.path.splitext(os.path.basename(path))
+        self.file_name = file_name + ext
+        
+        self.pretty_file_name = self._get_pretty_file_name(self.file_name)
+        self.runtime = data["runtime"]
+        self.runtime_seconds = self._get_seconds(self.runtime)
+        self.last_played = data["last_played"]
+        self.console_name = data["console_name"]
+        self.image_path = data["image_path"]
+        # self.is_beat = False
+        # self.runtime_when_beat = ''
+        # self.date_beat = ''
+
+    def _get_seconds(self, time: str):
+        """
+            Assumes given time string is formatted like '%H:%M:%S'.
+        """
+        
+        h, m, s = map(int, time.split(':'))
+        return h * 3600 + m * 60 + s
+    
+    def _get_pretty_file_name(self, file_name: str):
+        """Returns only the title from the given file name.
+            
+            We assume the file name is formatted with the title at the beginning,
+            followed by region codes and other flags.
+        """
+        delimiters = ['(', '[', '#']
+
+        # Find lowest index in file_name of any character in delimiters.
+        min_index = -1
+        for char in delimiters:
+            index = file_name.find(char)
+            if index != -1:
+                if min_index == -1 or index < min_index:
+                    min_index = index
+        
+        # Return substring of file_name up to first occurrence of any delimiter.
+        result = file_name
+        if min_index != -1:
+            result = result[:min_index]
+            
+        return result.strip()
+    
+data: List[Log] = []
 
 def get_all_log_file_paths(directory_path: str):
     # Get paths for all directories in the given folder.
@@ -25,17 +82,10 @@ def get_all_log_file_paths(directory_path: str):
 
     return log_file_paths
 
-def get_seconds(time: str):
-    '''
-        Assumes given time string is formatted like '%H:%M:%S'.
-    '''
-    h, m, s = map(int, time.split(':'))
-    return h * 3600 + m * 60 + s
-
 def get_total_seconds():
     result = 0
     for log in data:
-        result += log["runtime_seconds"]
+        result += log.runtime_seconds
     return result
 
 def get_time_string(seconds: int):
@@ -43,29 +93,6 @@ def get_time_string(seconds: int):
     m = (seconds - h * 3600) // 60
     s = seconds - h * 3600 - m * 60
     return f"{h}:{m}:{s}"
-
-def get_pretty_file_name(file_name: str):
-    """Returns only the title from the given file name.
-        
-        We assume the file name is formatted with the title at the beginning,
-        followed by region codes and other flags.
-    """
-    delimiters = ['(', '[', '#']
-
-    # Find lowest index in file_name of any character in delimiters.
-    min_index = -1
-    for char in delimiters:
-        index = file_name.find(char)
-        if index != -1:
-            if min_index == -1 or index < min_index:
-                min_index = index
-    
-    # Return substring of file_name up to first occurrence of any delimiter.
-    result = file_name
-    if min_index != -1:
-        result = result[:min_index]
-        
-    return result.strip()
 
 def get_console_and_image_path_for_log(log_file_path: str):
     """Returns a dictionary containing the console name and image path for
@@ -151,30 +178,14 @@ for path in log_file_paths:
         file_data = file.read()
         file_data_dict = ast.literal_eval(file_data)
 
-        # Parse file data.
-        file_name, ext = os.path.splitext(os.path.basename(path))
-        pretty_file_name = get_pretty_file_name(file_name)
-        runtime = file_data_dict["runtime"]
-        runtime_seconds = get_seconds(runtime)
-        last_played = file_data_dict["last_played"]
-
         console_and_image = get_console_and_image_path_for_log(path)
-        console_name = console_and_image.get("console_name", "") if console_and_image != None else ""
-        image_path = console_and_image.get("image_path", "") if console_and_image != None else ""
+        file_data_dict["console_name"] = console_and_image.get("console_name", "") if console_and_image != None else ""
+        file_data_dict["image_path"] = console_and_image.get("image_path", "") if console_and_image != None else ""
 
-        dict_to_add = {
-            "path": path,
-            "file_name": file_name + ext,
-            "pretty_file_name": pretty_file_name,
-            "runtime": runtime,
-            "runtime_seconds": runtime_seconds,
-            "last_played": last_played,
-            "console_name": console_name,
-            "image_path": image_path
-        }
-        data.append(dict_to_add)
+        to_add = Log(path, file_data_dict)
+        data.append(to_add)
 
 # Sort data by descending runtime.
-data.sort(key=lambda x: x["runtime_seconds"], reverse=True)
+data.sort(key=lambda log: log.runtime_seconds, reverse=True)
 
 # data now contains sorted log data.
