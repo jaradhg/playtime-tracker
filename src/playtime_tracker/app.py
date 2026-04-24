@@ -6,7 +6,7 @@ from pathlib import Path
 from enum import Enum
 import time
 import graphic as gr
-import log
+from dao import DAO
 
 ITEMS_PER_PAGE = 4
 
@@ -14,6 +14,7 @@ class Screen(Enum):
     MAIN = 0
     DETAILS = 1
 
+dao = DAO()
 current_page = 0
 num_pages = 0
 total_playtime = ""
@@ -22,12 +23,12 @@ selection_offset = 0
 current_screen = Screen.MAIN
 
 def start():
-    global logs, num_pages, total_playtime
+    global dao, logs, num_pages, total_playtime
 
     print("Starting Playtime Tracker...")
 
     # Load playtime data.
-    logs = log.get_data()
+    logs = dao.all_data
     if False:
         for l in logs:
             for k, v in l.items():
@@ -35,7 +36,7 @@ def start():
             print("")
     num_pages = math.ceil(len(logs) / ITEMS_PER_PAGE)
 
-    total_playtime = log.get_time_string(log.get_total_seconds())
+    total_playtime = _get_time_string(dao.get_total_seconds())
 
     # Render main page.
     render()
@@ -54,7 +55,8 @@ def update():
     elif input.key("X"):
         # Save screenshot.
         time_str = datetime.now().strftime("%Y-%m-%d %H-%M-%S")
-        app_directory_path = Path(log.config_file_path).parent
+        # app_directory_path = Path(log.config_file_path).parent # TODO fix
+        app_directory_path = ""
         screenshot_path = app_directory_path / "Screenshots" / f"Playtime tracker - {time_str}.png"
         gr.save_screenshot(screenshot_path)
         gr.draw_log("Screenshot saved", gr.colorBlue, gr.colorBlue)
@@ -145,19 +147,21 @@ def render_main():
         rom_image_x = num_width + 10
         rom_image_y = 60 + 10 + 90 * row
         #gr.draw_rectangle([rom_image_x, rom_image_y, rom_image_x + 80, rom_image_y + 80], gr.colorGrayD1)
-        image_path = data["image_path"]
+        image_path = data.img_path
         if image_path:
             gr.draw_thumbnail([rom_image_x, rom_image_y], [80, 80], image_path)
         # ROM name
-        gr.draw_text((rom_image_x + 90, rom_image_y + 30), data["pretty_file_name"], 17, gr.colorGray, anchor="ls")
-        #gr.draw_text((rom_image_x + 0, rom_image_y + 30), data["pretty_file_name"], 17, gr.colorGray, anchor="ls")
+        gr.draw_text((rom_image_x + 90, rom_image_y + 30), data.display_name, 17, gr.colorGray, anchor="ls")
+        #gr.draw_text((rom_image_x + 0, rom_image_y + 30), data.display_name, 17, gr.colorGray, anchor="ls")
         # playtime
-        gr.draw_text((rom_image_x + 90, rom_image_y + 70), data["runtime"], 17, gr.colorBlue, anchor="ls")
-        #gr.draw_text((rom_image_x + 0, rom_image_y + 70), data["runtime"], 17, gr.colorBlue, anchor="ls")
+        gr.draw_text((rom_image_x + 90, rom_image_y + 70), data.runtime, 17, gr.colorBlue, anchor="ls")
+        #gr.draw_text((rom_image_x + 0, rom_image_y + 70), data.runtime, 17, gr.colorBlue, anchor="ls")
         # Console name
-        console_name = data["console_name"]
+        console_name = data.rom_folder_name
+        if console_name is 'FC': console_name = 'NES'
+        elif console_name is 'SFC': console_name = 'SNES'
         console_name_font = 218
-        runtime_width = gr.textsize(data["runtime"], 17)[0]
+        runtime_width = gr.textsize(data.runtime, 17)[0]
         console_name_width, console_name_height = gr.textsize(console_name, console_name_font)
         console_rect_margin = 4
         console_x0 = rom_image_x + 90 + runtime_width + 10
@@ -186,3 +190,9 @@ def render_main():
 def render_details():
     # TODO render details for selected ROM
     pass
+
+def _get_time_string(seconds: int):
+    h = seconds // 3600
+    m = (seconds - h * 3600) // 60
+    s = seconds - h * 3600 - m * 60
+    return f"{h}:{m}:{s}"

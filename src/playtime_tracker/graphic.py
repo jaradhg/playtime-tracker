@@ -124,27 +124,32 @@ def draw_button_rectangle(pos: tuple[int, int], button: str, text: str) -> None:
 def draw_thumbnail(pos: tuple[int, int], max_size: tuple[float, float], image_path):
     global activeImage
 
-    with Image.open(image_path) as img:
-        # TODO this causes UI to hang a bit.
-        
-        img.thumbnail(max_size, Image.LANCZOS)
-        # Center thumbnail.
-        if img.size[0] < max_size[0]:
-            pos[0] += (max_size[0] - img.size[0]) // 2
-        if img.size[1] < max_size[1]:
-            pos[1] += (max_size[1] - img.size[1]) // 2
+    try:
+        with Image.open(image_path) as img:
+            # TODO this causes UI to hang a bit.
+            
+            img.thumbnail(max_size, Image.LANCZOS)
+            # Center thumbnail.
+            if img.size[0] < max_size[0]:
+                pos[0] += (max_size[0] - img.size[0]) // 2
+            if img.size[1] < max_size[1]:
+                pos[1] += (max_size[1] - img.size[1]) // 2
 
-        # Convert image to BGRA.
-        if img.mode != "RBGA":
-            img = img.convert("RGBA")
-        bgra_pixels = []
-        for r,g,b,a in list(img.getdata()):
-            bgra_pixels.append((b,g,r,a)) # Swap R and B channels.
-        bgra_img = Image.new("RGBA", img.size)
-        bgra_img.putdata(bgra_pixels)
+            # Convert image to BGRA.
+            if img.mode != "RBGA":
+                img = img.convert("RGBA")
+            bgra_pixels = []
+            for r,g,b,a in list(img.getdata()):
+                bgra_pixels.append((b,g,r,a)) # Swap R and B channels.
+            bgra_img = Image.new("RGBA", img.size)
+            bgra_img.putdata(bgra_pixels)
 
-        alpha = bgra_img.getchannel("A")
-        activeImage.paste(bgra_img, pos, alpha)
+            alpha = bgra_img.getchannel("A")
+            activeImage.paste(bgra_img, pos, alpha)
+    except FileNotFoundError:
+        pass
+    except:
+        pass
 
 def draw_log(text, fill="Black", outline="black", width=500):
     height = 80
