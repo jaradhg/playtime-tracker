@@ -55,8 +55,7 @@ def update():
     elif input.key("X"):
         # Save screenshot.
         time_str = datetime.now().strftime("%Y-%m-%d %H-%M-%S")
-        # app_directory_path = Path(log.config_file_path).parent # TODO fix
-        app_directory_path = ""
+        app_directory_path = Path(__file__).parent
         screenshot_path = app_directory_path / "Screenshots" / f"Playtime tracker - {time_str}.png"
         gr.save_screenshot(screenshot_path)
         gr.draw_log("Screenshot saved", gr.colorBlue, gr.colorBlue)
