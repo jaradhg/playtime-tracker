@@ -1,6 +1,6 @@
 from pathlib import Path
 import sqlite3
-import log
+import ra_log
 from data.rom_data import RomData
 from data.log_service import LogService
 from typing import List
@@ -38,7 +38,7 @@ class DAO:
 
     def _load_data(self):
         print("DAO: Loading RetroArch logs")
-        ra_log_list = log.get_data() # should return a List[dict], not list of objects
+        ra_log_list = ra_log.get_data() # should return a List[dict], not list of objects
         all_ra_log_data = {d["log_path"]: d for d in ra_log_list} # dict[path -> log dict]
 
         # TODO get data from db
