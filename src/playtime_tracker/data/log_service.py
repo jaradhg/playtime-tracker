@@ -46,7 +46,7 @@ class LogService:
                 # ROM folder exists. Search it for ROM file.
                 for entry in list(Path(rom_folder_path).iterdir()):
                     if entry.stem == rom_name_from_log:
-                        return entry
+                        return str(entry)
             
             if list_contains_all_rom_folders:
                 break
