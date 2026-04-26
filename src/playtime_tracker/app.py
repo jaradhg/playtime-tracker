@@ -149,8 +149,8 @@ def render_main():
         #gr.draw_text((rom_image_x + 0, rom_image_y + 70), data.runtime, 17, gr.colorBlue, anchor="ls")
         # Console name
         console_name = data.rom_folder_name
-        if console_name is 'FC': console_name = 'NES'
-        elif console_name is 'SFC': console_name = 'SNES'
+        if console_name == 'FC': console_name = 'NES'
+        elif console_name == 'SFC': console_name = 'SNES'
         console_name_font = 218
         runtime_width = gr.textsize(data.runtime, 17)[0]
         console_name_width, console_name_height = gr.textsize(console_name, console_name_font)
