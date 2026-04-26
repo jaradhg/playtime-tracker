@@ -5,19 +5,16 @@ from pathlib import Path
 class RomData:
     """Data model storing data about a ROM.
     """
-    # Attributes from RetroArch log.
     log_path: str
-    runtime: str
+    runtime_seconds: int
     last_played: str
-
-    # Attributes from database.
-    rom_path: str = None
-    is_beat: bool = False
-    date_beat: str = ""
-    runtime_when_beat: str = ""
+    rom_path: str
+    is_beat: bool
+    runtime_when_beat: str
+    date_beat: str
 
     # Derived attributes.
-    runtime_seconds: int = field(init=False)
+    runtime: str = field(init=False)
     display_name: str = field(init=False)
 
     @property
@@ -30,7 +27,7 @@ class RomData:
 
     def __post_init__(self):
         # Calculate pure derived attributes.
-        self.runtime_seconds = self._get_seconds(self.runtime)
+        self.runtime = self._get_time_string(self.runtime_seconds)
         
         self.display_name = self._get_pretty_file_name(Path(self.log_path).stem)
 
@@ -46,13 +43,20 @@ class RomData:
             runtime_when_beat = db_row["runtime_when_beat"]
         )
 
-    def _get_seconds(self, time: str):
-        """
-            Assumes given time string is formatted like '%H:%M:%S'.
-        """
+    # def _get_seconds(self, time: str):
+    #     """
+    #         Assumes given time string is formatted like '%H:%M:%S'.
+    #     """
         
-        h, m, s = map(int, time.split(':'))
-        return h * 3600 + m * 60 + s
+    #     h, m, s = map(int, time.split(':'))
+    #     return h * 3600 + m * 60 + s
+    
+    # TODO this is duplicated from app.py -- FIX
+    def _get_time_string(self, seconds: int):
+        h = seconds // 3600
+        m = (seconds - h * 3600) // 60
+        s = seconds - h * 3600 - m * 60
+        return f"{h}:{m}:{s}"
     
     def _get_pretty_file_name(self, file_name: str):
         """Returns only the title from the given file name.

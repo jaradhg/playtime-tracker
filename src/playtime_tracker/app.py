@@ -27,14 +27,8 @@ def start():
 
     print("Starting Playtime Tracker...")
 
-    # Load playtime data.
-    logs = dao.all_data
-    if False:
-        for l in logs:
-            for k, v in l.items():
-                print(f"{k}: {v}")
-            print("")
-    num_pages = math.ceil(len(logs) / ITEMS_PER_PAGE)
+    logs = dao.get_page(0, ITEMS_PER_PAGE)
+    num_pages = math.ceil(dao.get_num_items() / ITEMS_PER_PAGE)
 
     total_playtime = _get_time_string(dao.get_total_seconds())
 
@@ -43,7 +37,7 @@ def start():
 
 
 def update():
-    global current_page, num_pages, selection_offset
+    global dao, logs, current_page, num_pages, selection_offset
 
     # Handle input.
     input.check()
@@ -73,6 +67,7 @@ def update():
             current_page = num_pages - 1
         elif current_page >= num_pages:
             current_page = 0
+        logs = dao.get_page(current_page * ITEMS_PER_PAGE, ITEMS_PER_PAGE)
 
     if input.key("DY"):
         selection_offset += input.value
@@ -133,18 +128,15 @@ def render_main():
         num_width += 20
     if start_index + ITEMS_PER_PAGE >= 100:
         num_width += 20
-    for i in range(start_index, start_index + ITEMS_PER_PAGE):
-        if i >= len(logs):
-            continue
+    for i in range(len(logs)):
         data = logs[i]
-        row = i % ITEMS_PER_PAGE
         # Draw log data.
         # number
-        gr.draw_text((num_width, 120 + 90 * row), str(i + 1), 24, gr.colorGrayD1, anchor="rs")
-        #gr.draw_text((num_width, 100 + 90 * row), str(i + 1), 17, gr.colorGrayD1, anchor="rs")
+        gr.draw_text((num_width, 120 + 90 * i), str(start_index + i + 1), 24, gr.colorGrayD1, anchor="rs")
+        #gr.draw_text((num_width, 100 + 90 * i), str(start_index + i + 1), 17, gr.colorGrayD1, anchor="rs")
         # ROM image
         rom_image_x = num_width + 10
-        rom_image_y = 60 + 10 + 90 * row
+        rom_image_y = 60 + 10 + 90 * i
         #gr.draw_rectangle([rom_image_x, rom_image_y, rom_image_x + 80, rom_image_y + 80], gr.colorGrayD1)
         image_path = data.img_path
         if image_path:

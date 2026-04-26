@@ -33,7 +33,10 @@ def get_data():
             file_data_dict = ast.literal_eval(file_data)
 
             to_add = {"log_path": path}
-            to_add["runtime"] = file_data_dict.get("runtime", "00:00:00")
+            runtime = file_data_dict.get("runtime", "00:00:00")
+            to_add["runtime"] = runtime
+            h, m, s = map(int, runtime.split(':'))
+            to_add["runtime_seconds"] = h * 3600 + m * 60 + s
             to_add["last_played"] = file_data_dict.get("last_played", "0000-00-00 00:00:00")
             data.append(to_add)
 
