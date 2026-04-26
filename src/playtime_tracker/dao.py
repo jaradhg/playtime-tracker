@@ -104,6 +104,7 @@ class DAO:
             return [RomData(r["log_path"], r["runtime_seconds"], r["last_played"], r["rom_path"], r["is_beat"], r["runtime_when_beat"], r["date_beat"]) for r in rows]
     
     def on_exit(self):
+        print("DAO: Saving to disk database")
         # Backup memory db to disk.
         disk_conn = sqlite3.connect(self.db_file)
         self.mem_conn.backup(disk_conn)

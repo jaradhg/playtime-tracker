@@ -44,6 +44,7 @@ def update():
 
     if input.key("MENUF"):
         gr.draw_end()
+        dao.on_exit()
         print("Exiting Playtime Tracker...")
         sys.exit()
     elif input.key("X"):
