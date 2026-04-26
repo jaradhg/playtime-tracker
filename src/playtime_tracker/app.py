@@ -186,4 +186,4 @@ def _get_time_string(seconds: int):
     h = seconds // 3600
     m = (seconds - h * 3600) // 60
     s = seconds - h * 3600 - m * 60
-    return f"{h}:{m}:{s}"
+    return f"{h:02}:{m:02}:{s:02}"

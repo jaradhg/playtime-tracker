@@ -56,7 +56,7 @@ class RomData:
         h = seconds // 3600
         m = (seconds - h * 3600) // 60
         s = seconds - h * 3600 - m * 60
-        return f"{h}:{m}:{s}"
+        return f"{h:02}:{m:02}:{s:02}"
     
     def _get_pretty_file_name(self, file_name: str):
         """Returns only the title from the given file name.
