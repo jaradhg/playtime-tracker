@@ -56,6 +56,11 @@ def update():
         gr.draw_log("Screenshot saved", gr.colorBlue, gr.colorBlue)
         gr.draw_paint()
         time.sleep(1)
+    elif input.key("Y") and current_screen is Screen.MAIN:
+        is_beat = logs[selection_offset].is_beat
+        logs[selection_offset].is_beat = not is_beat
+        # TODO set beat_date and runtime_when_beat
+        # TODO save object via dao
     elif input.key("A") and current_screen is Screen.MAIN:
         # TODO render details page for selected ROM
         gr.draw_log("TODO render details", fill=gr.colorBlue, outline=gr.colorBlue)
@@ -162,7 +167,14 @@ def render_main():
         console_y1 = rom_image_y + 70
         gr.draw_rectangle_r([console_x0, console_y0, console_x1, console_y1], 4, gr.colorPurple)
         gr.draw_text((console_x0 + console_rect_margin, console_y1 - console_rect_margin), console_name, console_name_font, gr.colorBg, anchor="ls")
-        # TODO beatit badge
+        # "Beat" badge
+        if data.is_beat:
+            beat_x0 = console_x1 + 10
+            beat_x1 = beat_x0 + 47
+            beat_y0 = console_y0
+            beat_y1 = console_y1
+            gr.draw_rectangle_r([beat_x0, beat_y0, beat_x1, beat_y1], 4, gr.colorGreen)
+            # TODO draw badge icon
         
     # Selected ROM indicator
     x0 = 0
@@ -175,6 +187,8 @@ def render_main():
     gr.draw_rectangle([0, gr.screen_height - 60, gr.screen_width, gr.screen_height], gr.colorBgL1)
     gr.draw_button_circle((20, gr.screen_height - 60 + 15), "M", "Exit")
     gr.draw_button_circle((120, gr.screen_height - 60 + 15), "X", "Screenshot")
+    beat_text = "Beat" if not logs[selection_offset].is_beat else "Unbeat"
+    gr.draw_button_circle((288, gr.screen_height - 60 + 15), "Y", beat_text)
     gr.draw_text((gr.screen_width - 20, gr.screen_height - 17), f"{current_page + 1}/{num_pages}", 24, gr.colorGray, anchor="rs")
 
     gr.draw_paint()
