@@ -10,7 +10,7 @@ class RomData:
     last_played: str
     rom_path: str
     is_beat: bool
-    runtime_when_beat: str
+    runtime_seconds_when_beat: int
     date_beat: str
 
     # Derived attributes.
@@ -28,9 +28,10 @@ class RomData:
     def __post_init__(self):
         # Calculate pure derived attributes.
         self.runtime = self._get_time_string(self.runtime_seconds)
-        
+
         self.display_name = self._get_pretty_file_name(Path(self.log_path).stem)
 
+    # TODO delete
     @classmethod
     def hydrate(cls, ra_log, db_row):
         return cls(

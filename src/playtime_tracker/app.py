@@ -57,9 +57,13 @@ def update():
         gr.draw_paint()
         time.sleep(1)
     elif input.key("Y") and current_screen is Screen.MAIN:
-        is_beat = logs[selection_offset].is_beat
-        logs[selection_offset].is_beat = not is_beat
+        l = logs[selection_offset]
+        l.is_beat = not l.is_beat
         # TODO set beat_date and runtime_when_beat
+        # time_str = datetime.now().strftime("%Y-%m-%d %H-%M-%S") if l.is_beat else None
+        # runtime = l.runtime_seconds if l.is_beat else None
+        # l.date_beat = time_str
+        # l.runtime_seconds_when_beat = runtime
         # TODO save object via dao
     elif input.key("A") and current_screen is Screen.MAIN:
         # TODO render details page for selected ROM

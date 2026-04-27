@@ -20,7 +20,7 @@ class DAO:
                     last_played TEXT,
                     rom_path TEXT,
                     is_beat INTEGER,
-                    runtime_when_beat TEXT,
+                    runtime_seconds_when_beat INTEGER,
                     date_beat TEXT
                 )
             """)
@@ -101,7 +101,7 @@ class DAO:
             rows = cur.fetchall()
 
             # Return List of RomData objects.
-            return [RomData(r["log_path"], r["runtime_seconds"], r["last_played"], r["rom_path"], r["is_beat"], r["runtime_when_beat"], r["date_beat"]) for r in rows]
+            return [RomData(r["log_path"], r["runtime_seconds"], r["last_played"], r["rom_path"], r["is_beat"], r["runtime_seconds_when_beat"], r["date_beat"]) for r in rows]
     
     def on_exit(self):
         print("DAO: Saving to disk database")
