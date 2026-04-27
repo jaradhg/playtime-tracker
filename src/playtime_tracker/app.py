@@ -58,13 +58,14 @@ def update():
         time.sleep(1)
     elif input.key("Y") and current_screen is Screen.MAIN:
         l = logs[selection_offset]
+        # Set selected RomData's "Beat" related attributes.
         l.is_beat = not l.is_beat
-        # TODO set beat_date and runtime_when_beat
-        # time_str = datetime.now().strftime("%Y-%m-%d %H-%M-%S") if l.is_beat else None
-        # runtime = l.runtime_seconds if l.is_beat else None
-        # l.date_beat = time_str
-        # l.runtime_seconds_when_beat = runtime
-        # TODO save object via dao
+        time_str = datetime.now().strftime("%Y-%m-%d %H-%M-%S") if l.is_beat else None
+        runtime = l.runtime_seconds if l.is_beat else None
+        l.date_beat = time_str
+        l.runtime_seconds_when_beat = runtime
+        # Update object via DAO.
+        dao.update_rom_beat(l.log_path, l.is_beat, l.runtime_seconds_when_beat, l.date_beat)
     elif input.key("A") and current_screen is Screen.MAIN:
         # TODO render details page for selected ROM
         gr.draw_log("TODO render details", fill=gr.colorBlue, outline=gr.colorBlue)

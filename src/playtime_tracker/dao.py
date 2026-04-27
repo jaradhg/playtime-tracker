@@ -102,6 +102,13 @@ class DAO:
 
             # Return List of RomData objects.
             return [RomData(r["log_path"], r["runtime_seconds"], r["last_played"], r["rom_path"], r["is_beat"], r["runtime_seconds_when_beat"], r["date_beat"]) for r in rows]
+        
+    def update_rom_beat(self, log_path: str, is_beat: bool, runtime_seconds_when_beat: int, date_beat: str):
+        with self.mem_conn:
+            cur = self.mem_conn.cursor()
+            cur.execute(
+                "UPDATE rom_data SET is_beat = ?, runtime_seconds_when_beat = ?, date_beat = ? WHERE log_path = ?",
+                (is_beat, runtime_seconds_when_beat, date_beat, log_path))
     
     def on_exit(self):
         print("DAO: Saving to disk database")
