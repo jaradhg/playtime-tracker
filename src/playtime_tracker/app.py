@@ -142,8 +142,16 @@ def render_main():
     for i in range(len(logs)):
         data = logs[i]
         # Draw log data.
+        # "Beat" indicator
+        if data.is_beat:
+            beat_x0 = 10
+            beat_x1 = num_width + 5
+            beat_y0 = 85 + 90 * i
+            beat_y1 = beat_y0 + 45
+            gr.draw_rectangle_r([beat_x0, beat_y0, beat_x1, beat_y1], 4, gr.colorGold)
         # number
-        gr.draw_text((num_width, 120 + 90 * i), str(start_index + i + 1), 24, gr.colorGrayD1, anchor="rs")
+        num_color = gr.colorBg if data.is_beat else gr.colorGrayD1
+        gr.draw_text((num_width, 120 + 90 * i), str(start_index + i + 1), 24, num_color, anchor="rs")
         #gr.draw_text((num_width, 100 + 90 * i), str(start_index + i + 1), 17, gr.colorGrayD1, anchor="rs")
         # ROM image
         rom_image_x = num_width + 10
@@ -172,14 +180,6 @@ def render_main():
         console_y1 = rom_image_y + 70
         gr.draw_rectangle_r([console_x0, console_y0, console_x1, console_y1], 4, gr.colorPurple)
         gr.draw_text((console_x0 + console_rect_margin, console_y1 - console_rect_margin), console_name, console_name_font, gr.colorBg, anchor="ls")
-        # "Beat" badge
-        if data.is_beat:
-            beat_x0 = console_x1 + 10
-            beat_x1 = beat_x0 + 47
-            beat_y0 = console_y0
-            beat_y1 = console_y1
-            gr.draw_rectangle_r([beat_x0, beat_y0, beat_x1, beat_y1], 4, gr.colorGreen)
-            # TODO draw badge icon
         
     # Selected ROM indicator
     x0 = 0

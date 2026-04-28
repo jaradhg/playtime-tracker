@@ -47,6 +47,7 @@ colorBlue = RGB_2_BGR("#6ec0ff")
 colorPurple = RGB_2_BGR("#c58fff")
 colorRed = RGB_2_BGR("#ff7369")
 colorGreen = RGB_2_BGR("#60ac39")
+colorGold = RGB_2_BGR("#f2cb00")
 
 activeImage: Image.Image # The Image object we manipulate and display.
 activeDraw: ImageDraw.ImageDraw # The object we use to manipulate activeImage.
