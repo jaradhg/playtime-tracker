@@ -48,6 +48,7 @@ colorPurple = RGB_2_BGR("#c58fff")
 colorRed = RGB_2_BGR("#ff7369")
 colorGreen = RGB_2_BGR("#60ac39")
 colorGold = RGB_2_BGR("#f2cb00")
+colorScrim = RGB_2_BGR("#00000033")
 
 activeImage: Image.Image # The Image object we manipulate and display.
 activeDraw: ImageDraw.ImageDraw # The object we use to manipulate activeImage.
@@ -178,6 +179,26 @@ def save_screenshot(path_str: str):
         output.save(path)
     except Exception as e:
         print(f"Error saving screenshot to file: \"{path}\"\n{e}")
+
+def draw_dialog(msg: str, confirm_str="Ok", fill=colorBgL1, outline=colorGray, radius=4):
+    """Draws a confirmation dialog over the screen."""
+    draw_rectangle([0, 0, screen_width, screen_height], colorScrim)
+    
+    button_y_offset = 25 + 10
+    msg_w, msg_h = textsize(msg, 15)
+    w = max(msg_w + 40, 300)
+    h = max(msg_h + button_y_offset + 40, 150)
+    # Dialog is centered in screen bounds.
+    pos = [screen_width/2 - w/2, screen_height/2 - h/2, screen_width/2 + w/2, screen_height/2 + h/2]
+    draw_rectangle_r(pos, radius, fill, outline)
+
+    # Dialog message is centered in message area (above buttons).
+    draw_text((screen_width/2, (screen_height - button_y_offset)/2), msg, 15, anchor="mm")
+
+    button_x = pos[0] + 10
+    button_y = pos[3] - button_y_offset
+    draw_button_circle((button_x, button_y), "B", "Cancel")
+    draw_button_circle((button_x + 120, button_y), "A", confirm_str)
 
 
 # Initialize

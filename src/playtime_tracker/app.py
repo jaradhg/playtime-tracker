@@ -13,6 +13,7 @@ ITEMS_PER_PAGE = 4
 class Screen(Enum):
     MAIN = 0
     DETAILS = 1
+    SHOWING_BEAT_CONFIRM_DIALOG = 2
 
 dao = DAO()
 current_page = 0
@@ -59,21 +60,34 @@ def update():
         gr.draw_log("Screenshot saved", gr.colorBlue, gr.colorBlue)
         gr.draw_paint()
         time.sleep(1)
-    elif input.key("Y") and current_screen is Screen.DETAILS:
-        l = logs[selection_offset]
-        # Set selected RomData's "Beat" related attributes.
-        l.is_beat = not l.is_beat
-        time_str = datetime.now().strftime("%Y-%m-%d %H-%M-%S") if l.is_beat else None
-        runtime = l.runtime_seconds if l.is_beat else None
-        l.date_beat = time_str
-        l.runtime_seconds_when_beat = runtime
-        # Update object via DAO.
-        dao.update_rom_beat(l.log_path, l.is_beat, l.runtime_seconds_when_beat, l.date_beat)
-    elif input.key("A") and current_screen is Screen.MAIN:
-        current_screen = Screen.DETAILS
+    elif input.key("Y"):
+        if current_screen == Screen.DETAILS:
+            # Show confirmation dialog
+            is_beat = logs[selection_offset].is_beat
+            msg = 'Delete "Beat" data?' if is_beat else 'Mark ROM as Beat?'
+            confirm_str = "Delete" if is_beat else "Beat"
+            gr.draw_dialog(msg, confirm_str)
+            gr.draw_paint()
+            current_screen = Screen.SHOWING_BEAT_CONFIRM_DIALOG
+    elif input.key("A"):
+        if current_screen is Screen.MAIN:
+            current_screen = Screen.DETAILS
+        elif current_screen == Screen.SHOWING_BEAT_CONFIRM_DIALOG:
+            # Set selected RomData's "Beat" related attributes.
+            l = logs[selection_offset]
+            l.is_beat = not l.is_beat
+            time_str = datetime.now().strftime("%Y-%m-%d %H-%M-%S") if l.is_beat else None
+            runtime = l.runtime_seconds if l.is_beat else None
+            l.date_beat = time_str
+            l.runtime_seconds_when_beat = runtime
+            # Update object via DAO.
+            dao.update_rom_beat(l.log_path, l.is_beat, l.runtime_seconds_when_beat, l.date_beat)
+            current_screen = Screen.DETAILS
     elif input.key("B"):
         if current_screen is Screen.DETAILS:
             current_screen = Screen.MAIN
+        elif current_screen == Screen.SHOWING_BEAT_CONFIRM_DIALOG:
+            current_screen = Screen.DETAILS
 
     if input.key("DX"):
         if current_screen == Screen.MAIN:
