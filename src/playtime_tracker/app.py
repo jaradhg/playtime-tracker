@@ -59,7 +59,7 @@ def update():
         gr.draw_log("Screenshot saved", gr.colorBlue, gr.colorBlue)
         gr.draw_paint()
         time.sleep(1)
-    elif input.key("Y") and current_screen is Screen.MAIN:
+    elif input.key("Y") and current_screen is Screen.DETAILS:
         l = logs[selection_offset]
         # Set selected RomData's "Beat" related attributes.
         l.is_beat = not l.is_beat
@@ -195,8 +195,6 @@ def render_main():
     gr.draw_rectangle([0, gr.screen_height - 60, gr.screen_width, gr.screen_height], gr.colorBgL1)
     gr.draw_button_circle((20, gr.screen_height - 60 + 15), "M", "Exit")
     gr.draw_button_circle((120, gr.screen_height - 60 + 15), "X", "Screenshot")
-    beat_text = "Beat" if not logs[selection_offset].is_beat else "Unbeat"
-    gr.draw_button_circle((288, gr.screen_height - 60 + 15), "Y", beat_text)
     gr.draw_text((gr.screen_width - 20, gr.screen_height - 17), f"{current_page + 1}/{num_pages}", 24, gr.colorGray, anchor="rs")
 
     gr.draw_paint()
