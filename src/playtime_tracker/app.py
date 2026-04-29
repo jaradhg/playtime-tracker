@@ -269,7 +269,7 @@ def render_details():
         # Runtime when beat
         gr.draw_rectangle([0, params_y0 + line_height*4, gr.screen_width, params_y0 + line_height*6], gr.colorBgL1)
         gr.draw_text((10, params_y0 + line_height*5 + param_text_y_offset), "Runtime\nwhen Beat:", params_font, key_color, anchor="ls")
-        gr.draw_text((col_2_x, params_y0 + line_height*6 + param_text_y_offset - 8), str(data.runtime_seconds_when_beat), params_font, value_color, anchor="ls")
+        gr.draw_text((col_2_x, params_y0 + line_height*6 + param_text_y_offset - 8), data.runtime_when_beat, params_font, value_color, anchor="ls")
     else:
         gr.draw_text((col_2_x, params_y0 + line_height*3 + param_text_y_offset), "Not beat", params_font, value_color, anchor="ls")
 

@@ -25,6 +25,10 @@ class RomData:
     def img_path(self):
         return None if not self.rom_path else Path(self.rom_path).parent / 'Imgs' / f"{Path(self.rom_path).stem}.png"
 
+    @property
+    def runtime_when_beat(self) -> str:
+        return None if not self.runtime_seconds_when_beat else self._get_time_string(self.runtime_seconds_when_beat)
+
     def __post_init__(self):
         # Calculate pure derived attributes.
         self.runtime = self._get_time_string(self.runtime_seconds)
@@ -43,14 +47,6 @@ class RomData:
             date_beat = db_row["date_beat"],
             runtime_when_beat = db_row["runtime_when_beat"]
         )
-
-    # def _get_seconds(self, time: str):
-    #     """
-    #         Assumes given time string is formatted like '%H:%M:%S'.
-    #     """
-        
-    #     h, m, s = map(int, time.split(':'))
-    #     return h * 3600 + m * 60 + s
     
     # TODO this is duplicated from app.py -- FIX
     def _get_time_string(self, seconds: int):
