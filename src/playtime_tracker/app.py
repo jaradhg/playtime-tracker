@@ -76,16 +76,27 @@ def update():
             current_screen = Screen.MAIN
 
     if input.key("DX"):
-        current_page += input.value
-        if current_page < 0:
-            current_page = num_pages - 1
-        elif current_page >= num_pages:
-            current_page = 0
-        logs = dao.get_page(current_page * ITEMS_PER_PAGE, ITEMS_PER_PAGE)
+        if current_screen == Screen.MAIN:
+            current_page += input.value
+            if current_page < 0:
+                current_page = num_pages - 1
+            elif current_page >= num_pages:
+                current_page = 0
+            logs = dao.get_page(current_page * ITEMS_PER_PAGE, ITEMS_PER_PAGE)
+        elif current_screen == Screen.DETAILS:
+            # We retrofit MAIN screen's navigation variables for DETAILS screen,
+            # so it requires some not-so-elegant logic.
+            selection_offset += input.value
+            if selection_offset not in range(ITEMS_PER_PAGE):
+                selection_offset = 0 if selection_offset >= ITEMS_PER_PAGE else ITEMS_PER_PAGE - 1
+                current_page += input.value
+                current_page %= num_pages
+                logs = dao.get_page(current_page * ITEMS_PER_PAGE, ITEMS_PER_PAGE)
 
     if input.key("DY"):
-        selection_offset += input.value
-        selection_offset %= 4
+        if current_screen == Screen.MAIN:
+            selection_offset += input.value
+            selection_offset %= ITEMS_PER_PAGE
 
     # Draw.
     # render_input()
