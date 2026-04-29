@@ -37,16 +37,19 @@ def start():
 
 
 def update():
-    global dao, logs, current_page, num_pages, selection_offset
+    global dao, logs, current_page, num_pages, selection_offset, current_screen
 
     # Handle input.
     input.check()
 
     if input.key("MENUF"):
-        gr.draw_end()
-        dao.on_exit()
-        print("Exiting Playtime Tracker...")
-        sys.exit()
+        if current_screen is Screen.MAIN:
+            gr.draw_end()
+            dao.on_exit()
+            print("Exiting Playtime Tracker...")
+            sys.exit()
+        elif current_screen is Screen.DETAILS:
+            current_screen = Screen.MAIN
     elif input.key("X"):
         # Save screenshot.
         time_str = datetime.now().strftime("%Y-%m-%d %H-%M-%S")
@@ -67,10 +70,10 @@ def update():
         # Update object via DAO.
         dao.update_rom_beat(l.log_path, l.is_beat, l.runtime_seconds_when_beat, l.date_beat)
     elif input.key("A") and current_screen is Screen.MAIN:
-        # TODO render details page for selected ROM
-        gr.draw_log("TODO render details", fill=gr.colorBlue, outline=gr.colorBlue)
-        gr.draw_paint()
-        time.sleep(1)
+        current_screen = Screen.DETAILS
+    elif input.key("B"):
+        if current_screen is Screen.DETAILS:
+            current_screen = Screen.MAIN
 
     if input.key("DX"):
         current_page += input.value
@@ -199,8 +202,85 @@ def render_main():
     gr.draw_paint()
 
 def render_details():
-    # TODO render details for selected ROM
-    pass
+    """Renders the 'ROM details' app screen."""
+    global logs, selection_offset
+
+    data = logs[selection_offset]
+    
+    gr.draw_clear()
+
+    # Bg.
+    gr.draw_rectangle([0, 0, gr.screen_width, gr.screen_height], gr.colorBg)
+    # Header.
+    gr.draw_rectangle([0, 0, gr.screen_width, 60], gr.colorBgL1)
+    gr.draw_text((20, 50), "playtime tracker", 24, gr.colorGray, anchor="ls")
+
+    # Main section.
+    col_2_x = 150
+    # ROM image
+    rom_image_x = 10
+    rom_image_y = 60 + 10
+    rom_image_size = 130
+    image_path = data.img_path
+    if image_path:
+        gr.draw_thumbnail([rom_image_x, rom_image_y], [rom_image_size, rom_image_size], image_path)
+    # ROM name
+    gr.draw_text((col_2_x, 60 + 30), data.display_name, 17, gr.colorGray, anchor="ls")
+    # Location
+    gr.draw_text((col_2_x, 60 + 60), str(data.rom_path), 13, gr.colorGray, anchor="ls")
+    # Console badge - NOTE: duplicated from render_main() - TODO: make a graphic::draw_badge() function.
+    console_name = data.rom_folder_name
+    if console_name == 'FC': console_name = 'NES'
+    elif console_name == 'SFC': console_name = 'SNES'
+    console_name_font = 218
+    console_name_width, console_name_height = gr.textsize(console_name, console_name_font)
+    badge_rect_margin = 4
+    console_x0 = col_2_x
+    console_x1 = console_x0 + console_name_width + badge_rect_margin * 2
+    console_y0 = 60 + 90
+    console_y1 = console_y0 + console_name_height + badge_rect_margin * 2
+    gr.draw_rectangle_r([console_x0, console_y0, console_x1, console_y1], 4, gr.colorPurple)
+    gr.draw_text((console_x0 + badge_rect_margin, console_y1 - badge_rect_margin), console_name, console_name_font, gr.colorBg, anchor="ls")
+
+    # Parameters.
+    params_y0 = rom_image_y + rom_image_size + 10
+    params_font = 15
+    key_color = gr.colorGrayD1
+    value_color = gr.colorGray
+    line_height = 32
+    param_text_y_offset = -4 # bottom margin so param text doesn't touch line separator
+    # Parameters - Line indicators
+    gr.draw_rectangle([0, params_y0, gr.screen_width, params_y0 + line_height], gr.colorBgL1)
+    gr.draw_rectangle([0, params_y0 + line_height*2, gr.screen_width, params_y0 + line_height*3], gr.colorBgL1)
+    # Parameters - Text
+    gr.draw_text((10, params_y0 + line_height + param_text_y_offset), "Runtime:", params_font, key_color, anchor="ls")
+    gr.draw_text((col_2_x, params_y0 + line_height + param_text_y_offset), data.runtime, params_font, value_color, anchor="ls")
+    gr.draw_text((10, params_y0 + line_height*2 + param_text_y_offset), "Last Played:", params_font, key_color, anchor="ls")
+    gr.draw_text((col_2_x, params_y0 + line_height*2 + param_text_y_offset), data.last_played, params_font, value_color, anchor="ls")
+    gr.draw_text((10, params_y0 + line_height*3 + param_text_y_offset), "Status:", params_font, key_color, anchor="ls")
+    if data.is_beat:
+        # "Beat" badge
+        text_width, text_height = gr.textsize("Beat", console_name_font)
+        gr.draw_rectangle_r([col_2_x, params_y0 + line_height*3 - text_height - badge_rect_margin + param_text_y_offset, col_2_x + text_width + badge_rect_margin*2, params_y0 + line_height*3 + badge_rect_margin + param_text_y_offset], 4, gr.colorGold)
+        gr.draw_text((col_2_x + badge_rect_margin, params_y0 + line_height*3 + param_text_y_offset), "Beat", console_name_font, gr.colorBg, anchor="ls")
+        # Date beat
+        gr.draw_text((10, params_y0 + line_height*4 + param_text_y_offset), "Date Beat:", params_font, key_color, anchor="ls")
+        gr.draw_text((col_2_x, params_y0 + line_height*4 + param_text_y_offset), data.date_beat, params_font, value_color, anchor="ls")
+        # Runtime when beat
+        gr.draw_rectangle([0, params_y0 + line_height*4, gr.screen_width, params_y0 + line_height*6], gr.colorBgL1)
+        gr.draw_text((10, params_y0 + line_height*5 + param_text_y_offset), "Runtime\nwhen Beat:", params_font, key_color, anchor="ls")
+        gr.draw_text((col_2_x, params_y0 + line_height*6 + param_text_y_offset - 8), str(data.runtime_seconds_when_beat), params_font, value_color, anchor="ls")
+    else:
+        gr.draw_text((col_2_x, params_y0 + line_height*3 + param_text_y_offset), "Not beat", params_font, value_color, anchor="ls")
+
+    # Footer.
+    gr.draw_rectangle([0, gr.screen_height - 60, gr.screen_width, gr.screen_height], gr.colorBgL1)
+    gr.draw_button_circle((20, gr.screen_height - 60 + 15), "B", "Back")
+    gr.draw_button_circle((120, gr.screen_height - 60 + 15), "X", "Screenshot")
+    beat_text = "Beat" if not data.is_beat else "Unbeat"
+    gr.draw_button_circle((288, gr.screen_height - 60 + 15), "Y", beat_text)
+
+    gr.draw_paint()
 
 def _get_time_string(seconds: int):
     h = seconds // 3600
