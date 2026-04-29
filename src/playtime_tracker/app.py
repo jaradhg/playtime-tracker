@@ -212,9 +212,11 @@ def render_main():
 
 def render_details():
     """Renders the 'ROM details' app screen."""
-    global logs, selection_offset
+    global logs, selection_offset, current_page
 
     data = logs[selection_offset]
+    rom_number = current_page * ITEMS_PER_PAGE + selection_offset + 1
+    badge_rect_margin = 4
     
     gr.draw_clear()
 
@@ -223,6 +225,12 @@ def render_details():
     # Header.
     gr.draw_rectangle([0, 0, gr.screen_width, 60], gr.colorBgL1)
     gr.draw_text((20, 50), "playtime tracker", 24, gr.colorGray, anchor="ls")
+    # ROM badge/number
+    if data.is_beat:
+        w, h = gr.textsize(str(rom_number), 24)
+        rom_name_x = gr.screen_width - 20
+        gr.draw_rectangle_r([rom_name_x - w - 20 - badge_rect_margin, 50 - h - badge_rect_margin, rom_name_x + badge_rect_margin, 50 + badge_rect_margin], 4, gr.colorGold)
+    gr.draw_text((gr.screen_width - 20, 50), str(rom_number), 24, gr.colorBg if data.is_beat else gr.colorGrayD1, anchor="rs")
 
     # Main section.
     col_2_x = 150
@@ -243,7 +251,6 @@ def render_details():
     elif console_name == 'SFC': console_name = 'SNES'
     console_name_font = 218
     console_name_width, console_name_height = gr.textsize(console_name, console_name_font)
-    badge_rect_margin = 4
     console_x0 = col_2_x
     console_x1 = console_x0 + console_name_width + badge_rect_margin * 2
     console_y0 = 60 + 90
