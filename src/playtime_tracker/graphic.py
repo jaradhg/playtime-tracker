@@ -116,6 +116,10 @@ def draw_button_circle(pos: tuple[int, int], button: str, text: str) -> None:
     draw_text((pos[0] + 12, pos[1] + 12), button, color=colorBg, anchor="mm")
     draw_text((pos[0] + 30, pos[1] + 12), text, font=13, color=colorGray, anchor="lm")
 
+def button_circle_size(text: str):
+    """Returns (width, height) of the bounding box of the entire 'button circle element' with given text."""
+    return (30 + textsize(text, 13)[0], 25)
+
 def draw_button_rectangle(pos: tuple[int, int], button: str, text: str) -> None:
     draw_rectangle_r(
         (pos[0], pos[1], pos[0] + 60, pos[1] + 25), 5, fill=colorGray
