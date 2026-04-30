@@ -48,7 +48,7 @@ class DAO:
             cur = self.mem_conn.cursor()
 
             # Delete db records for logs that don't exist in log data.
-            cur.execute("CREATE TEMP TABLE keep_paths (path TEXT PRIMARY KEY)")
+            cur.execute("CREATE TEMP TABLE keep_paths (log_path TEXT PRIMARY KEY)")
 
             log_paths_to_keep = [(l["log_path"],) for l in ra_log_list]
             cur.executemany("INSERT INTO keep_paths VALUES (?)", log_paths_to_keep)
