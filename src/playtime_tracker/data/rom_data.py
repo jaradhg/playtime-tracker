@@ -35,7 +35,7 @@ class RomData:
 
         self.display_name = self._get_pretty_file_name(Path(self.log_path).stem)
     
-    # TODO this is duplicated from app.py -- FIX
+    # TODO this is duplicated from app.py -- Refactor to a util class if we ever make one.
     def _get_time_string(self, seconds: int):
         h = seconds // 3600
         m = (seconds - h * 3600) // 60
