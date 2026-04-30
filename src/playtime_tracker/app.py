@@ -97,20 +97,23 @@ def update():
             elif current_page >= num_pages:
                 current_page = 0
             logs = dao.get_page(current_page * ITEMS_PER_PAGE, ITEMS_PER_PAGE)
+            # selection_offset might be out of range now, so we check and fix it.
+            if selection_offset >= len(logs):
+                selection_offset = len(logs) - 1
         elif current_screen == Screen.DETAILS:
             # We retrofit MAIN screen's navigation variables for DETAILS screen,
             # so it requires some not-so-elegant logic.
             selection_offset += input.value
-            if selection_offset not in range(ITEMS_PER_PAGE):
-                selection_offset = 0 if selection_offset >= ITEMS_PER_PAGE else ITEMS_PER_PAGE - 1
+            if selection_offset not in range(len(logs)):
                 current_page += input.value
                 current_page %= num_pages
                 logs = dao.get_page(current_page * ITEMS_PER_PAGE, ITEMS_PER_PAGE)
+                selection_offset = len(logs) - 1 if selection_offset < 0 else 0
 
     if input.key("DY"):
         if current_screen == Screen.MAIN:
             selection_offset += input.value
-            selection_offset %= ITEMS_PER_PAGE
+            selection_offset %= len(logs)
 
     # Draw.
     # render_input()
