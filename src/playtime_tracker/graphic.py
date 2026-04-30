@@ -47,6 +47,8 @@ colorBlue = RGB_2_BGR("#6ec0ff")
 colorPurple = RGB_2_BGR("#c58fff")
 colorRed = RGB_2_BGR("#ff7369")
 colorGreen = RGB_2_BGR("#60ac39")
+colorGold = RGB_2_BGR("#f2cb00")
+colorScrim = RGB_2_BGR("#00000033")
 
 activeImage: Image.Image # The Image object we manipulate and display.
 activeDraw: ImageDraw.ImageDraw # The object we use to manipulate activeImage.
@@ -101,10 +103,10 @@ def draw_rectangle_r(position, radius, fill=None, outline=None):
     global activeDraw
     activeDraw.rounded_rectangle(position, radius, fill=fill, outline=outline)
 
-def draw_circle(position, radius, fill=None, outline="white"):
+def draw_circle(position, diameter, fill=None, outline="white"):
     global activeDraw
     activeDraw.ellipse(
-        [position[0], position[1], position[0] + radius, position[1] + radius],
+        [position[0], position[1], position[0] + diameter, position[1] + diameter],
         fill=fill,
         outline=outline,
     )
@@ -113,6 +115,10 @@ def draw_button_circle(pos: tuple[int, int], button: str, text: str) -> None:
     draw_circle(pos, 25, fill=colorGray, outline=colorGray)
     draw_text((pos[0] + 12, pos[1] + 12), button, color=colorBg, anchor="mm")
     draw_text((pos[0] + 30, pos[1] + 12), text, font=13, color=colorGray, anchor="lm")
+
+def button_circle_size(text: str):
+    """Returns (width, height) of the bounding box of the entire 'button circle element' with given text."""
+    return (30 + textsize(text, 13)[0], 25)
 
 def draw_button_rectangle(pos: tuple[int, int], button: str, text: str) -> None:
     draw_rectangle_r(
@@ -124,27 +130,32 @@ def draw_button_rectangle(pos: tuple[int, int], button: str, text: str) -> None:
 def draw_thumbnail(pos: tuple[int, int], max_size: tuple[float, float], image_path):
     global activeImage
 
-    with Image.open(image_path) as img:
-        # TODO this causes UI to hang a bit.
-        
-        img.thumbnail(max_size, Image.LANCZOS)
-        # Center thumbnail.
-        if img.size[0] < max_size[0]:
-            pos[0] += (max_size[0] - img.size[0]) // 2
-        if img.size[1] < max_size[1]:
-            pos[1] += (max_size[1] - img.size[1]) // 2
+    try:
+        with Image.open(image_path) as img:
+            # TODO this causes UI to hang a bit.
+            
+            img.thumbnail(max_size, Image.LANCZOS)
+            # Center thumbnail.
+            if img.size[0] < max_size[0]:
+                pos[0] += (max_size[0] - img.size[0]) // 2
+            if img.size[1] < max_size[1]:
+                pos[1] += (max_size[1] - img.size[1]) // 2
 
-        # Convert image to BGRA.
-        if img.mode != "RBGA":
-            img = img.convert("RGBA")
-        bgra_pixels = []
-        for r,g,b,a in list(img.getdata()):
-            bgra_pixels.append((b,g,r,a)) # Swap R and B channels.
-        bgra_img = Image.new("RGBA", img.size)
-        bgra_img.putdata(bgra_pixels)
+            # Convert image to BGRA.
+            if img.mode != "RBGA":
+                img = img.convert("RGBA")
+            bgra_pixels = []
+            for r,g,b,a in list(img.getdata()):
+                bgra_pixels.append((b,g,r,a)) # Swap R and B channels.
+            bgra_img = Image.new("RGBA", img.size)
+            bgra_img.putdata(bgra_pixels)
 
-        alpha = bgra_img.getchannel("A")
-        activeImage.paste(bgra_img, pos, alpha)
+            alpha = bgra_img.getchannel("A")
+            activeImage.paste(bgra_img, pos, alpha)
+    except FileNotFoundError:
+        pass
+    except:
+        pass
 
 def draw_log(text, fill="Black", outline="black", width=500):
     height = 80
@@ -172,6 +183,26 @@ def save_screenshot(path_str: str):
         output.save(path)
     except Exception as e:
         print(f"Error saving screenshot to file: \"{path}\"\n{e}")
+
+def draw_dialog(msg: str, confirm_str="Ok", fill=colorBgL1, outline=colorGray, radius=4):
+    """Draws a confirmation dialog over the screen."""
+    draw_rectangle([0, 0, screen_width, screen_height], colorScrim)
+    
+    button_y_offset = 25 + 10
+    msg_w, msg_h = textsize(msg, 15)
+    w = max(msg_w + 40, 300)
+    h = max(msg_h + button_y_offset + 40, 150)
+    # Dialog is centered in screen bounds.
+    pos = [screen_width/2 - w/2, screen_height/2 - h/2, screen_width/2 + w/2, screen_height/2 + h/2]
+    draw_rectangle_r(pos, radius, fill, outline)
+
+    # Dialog message is centered in message area (above buttons).
+    draw_text((screen_width/2, (screen_height - button_y_offset)/2), msg, 15, anchor="mm")
+
+    button_x = pos[0] + 10
+    button_y = pos[3] - button_y_offset
+    draw_button_circle((button_x, button_y), "B", "Cancel")
+    draw_button_circle((button_x + 120, button_y), "A", confirm_str)
 
 
 # Initialize
