@@ -34,19 +34,6 @@ class RomData:
         self.runtime = self._get_time_string(self.runtime_seconds)
 
         self.display_name = self._get_pretty_file_name(Path(self.log_path).stem)
-
-    # TODO delete
-    @classmethod
-    def hydrate(cls, ra_log, db_row):
-        return cls(
-            log_path = ra_log["log_path"],
-            runtime = ra_log["runtime"],
-            last_played = ra_log["last_played"],
-            rom_path = db_row["rom_path"],
-            is_beat = db_row["is_beat"],
-            date_beat = db_row["date_beat"],
-            runtime_when_beat = db_row["runtime_when_beat"]
-        )
     
     # TODO this is duplicated from app.py -- FIX
     def _get_time_string(self, seconds: int):
