@@ -222,8 +222,8 @@ def render_main():
     # Footer.
     gr.draw_rectangle([0, gr.screen_height - 60, gr.screen_width, gr.screen_height], gr.colorBgL1)
     gr.draw_button_circle((20, gr.screen_height - 60 + 15), "M", "Exit")
-    gr.draw_button_circle((120, gr.screen_height - 60 + 15), "X", "Screenshot")
-    gr.draw_button_circle((288, gr.screen_height - 60 + 15), "A", "Details")
+    gr.draw_button_circle((20 + gr.button_circle_size("Exit")[0] + 20, gr.screen_height - 60 + 15), "X", "Screenshot")
+    gr.draw_button_circle((20 + gr.button_circle_size("Exit")[0] + 20 + gr.button_circle_size("Screenshot")[0] + 20, gr.screen_height - 60 + 15), "A", "Details")
     gr.draw_text((gr.screen_width - 20, gr.screen_height - 17), f"{current_page + 1}/{num_pages}", 24, gr.colorGray, anchor="rs")
 
     gr.draw_paint()
@@ -310,9 +310,9 @@ def render_details():
     # Footer.
     gr.draw_rectangle([0, gr.screen_height - 60, gr.screen_width, gr.screen_height], gr.colorBgL1)
     gr.draw_button_circle((20, gr.screen_height - 60 + 15), "B", "Back")
-    gr.draw_button_circle((120, gr.screen_height - 60 + 15), "X", "Screenshot")
+    gr.draw_button_circle((20 + gr.button_circle_size("Back")[0] + 20, gr.screen_height - 60 + 15), "X", "Screenshot")
     beat_text = "Beat" if not data.is_beat else "Unbeat"
-    gr.draw_button_circle((288, gr.screen_height - 60 + 15), "Y", beat_text)
+    gr.draw_button_circle((20 + gr.button_circle_size("Back")[0] + 20 + gr.button_circle_size("Screenshot")[0] + 20, gr.screen_height - 60 + 15), "Y", beat_text)
 
     gr.draw_paint()
 
