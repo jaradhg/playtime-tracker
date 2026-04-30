@@ -103,10 +103,10 @@ def draw_rectangle_r(position, radius, fill=None, outline=None):
     global activeDraw
     activeDraw.rounded_rectangle(position, radius, fill=fill, outline=outline)
 
-def draw_circle(position, radius, fill=None, outline="white"):
+def draw_circle(position, diameter, fill=None, outline="white"):
     global activeDraw
     activeDraw.ellipse(
-        [position[0], position[1], position[0] + radius, position[1] + radius],
+        [position[0], position[1], position[0] + diameter, position[1] + diameter],
         fill=fill,
         outline=outline,
     )
