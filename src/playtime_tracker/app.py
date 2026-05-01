@@ -76,7 +76,7 @@ def update():
             # Set selected RomData's "Beat" related attributes.
             l = logs[selection_offset]
             l.is_beat = not l.is_beat
-            time_str = datetime.now().strftime("%Y-%m-%d %H-%M-%S") if l.is_beat else None
+            time_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S") if l.is_beat else None
             runtime = l.runtime_seconds if l.is_beat else None
             l.date_beat = time_str
             l.runtime_seconds_when_beat = runtime
