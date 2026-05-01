@@ -11,6 +11,7 @@ Reads auto-generated RetrArch logs to display playtimes. ROM names (for box art)
 - Lists playtime for every ROM found in your device's RetroArch logs
 - Shows total combined playtime for all ROMs
 - Take a screenshot to share with your friends
+- Mark when you beat a game
 
 ## Installation
 
