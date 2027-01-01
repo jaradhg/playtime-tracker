@@ -3,6 +3,7 @@ from PIL import Image, ImageDraw, ImageFont
 import mmap
 import os
 from pathlib import Path
+from framebuffer import framebuffer_size, write_visible_frame
 
 fb: int
 mm: mmap.mmap
@@ -58,8 +59,13 @@ def screen_reset():
 
 def draw_start():
     global fb, mm
-    fb = os.open('dev/fb0', os.O_RDWR)
-    mm = mmap.mmap(fb, screen_size)
+    size = framebuffer_size(screen_width, screen_height)
+    fb = os.open('/dev/fb0', os.O_RDWR)
+    try:
+        mm = mmap.mmap(fb, size)
+    except Exception:
+        os.close(fb)
+        raise
 
 def draw_end():
     global fb, mm
@@ -78,8 +84,7 @@ def draw_active(image):
 # Write activeImage to the device's display.
 def draw_paint():
     global activeImage
-    mm.seek(0)
-    mm.write(activeImage.tobytes())
+    write_visible_frame(mm, activeImage.tobytes(), screen_width, screen_height)
 
 def draw_clear():
     global activeDraw
